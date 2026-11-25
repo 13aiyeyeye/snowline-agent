@@ -133,11 +133,18 @@ def price_compare_text(keyword: str) -> str:
 
 if __name__ == "__main__":
     # 自检：python ski_tools.py
-    print("=== 自检1：1000 元内单板夹棉 ===")
-    print(ski_filter_text(ride_type="单板", category="夹棉", budget_max=1000))
-    print("\n=== 自检2：能扛 -25℃ 的野雪/羽绒 ===")
-    print(ski_filter_text(ride_type="野雪", temp_limit=-25))
-    print("\n=== 自检3：南恩 比价 ===")
-    print(price_compare_text("南恩"))
-    print("\n=== 自检4：Burton 比价 ===")
+    # 用例全部基于 ski_suits.csv 的真实分布（14 款：单板 6 / 双板 2 / 野雪 2 / 未标注 4）
+    print("=== 自检1：700 元以内的单板雪服 ===")
+    print(ski_filter_text(ride_type="单板", budget_max=700))
+
+    print("\n=== 自检2：连体款 + 野雪 ===")
+    print(ski_filter_text(ride_type="野雪", category="连体"))
+
+    print("\n=== 自检3：防水指数 ≥ 15000mm ===")
+    print(ski_filter_text(waterproof_min=15000))
+
+    print("\n=== 自检4：JEEP 三平台比价 ===")
+    print(price_compare_text("JEEP"))
+
+    print("\n=== 自检5：查不存在的品牌（应明确说没有，不编造）===")
     print(price_compare_text("Burton"))
