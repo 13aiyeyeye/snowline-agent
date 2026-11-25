@@ -9,6 +9,12 @@
 
 ## 一、怎么看这个项目（两种方式，任选）
 
+> ⚠️ **在 GitHub / Gitee 网页上直接点 `ski_web.html`，只会显示源代码，不会渲染页面。**
+> 想看页面，二选一：
+> 1. **开启 Pages**：仓库 Settings → Pages → Source 选 `main` 分支 + `/ (root)`，
+>    保存后访问 `https://<用户名>.github.io/<仓库名>/ski_web.html`
+> 2. **clone 到本地**，双击 `ski_web.html`
+
 ### 方式 A · 零安装，双击就能看
 
 直接双击根目录的 **`ski_web.html`**（浏览器打开即可，不需要 Python、不需要联网）。
