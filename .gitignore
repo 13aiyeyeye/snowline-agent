@@ -1,0 +1,21 @@
+# ── 密钥与个人登录态：绝不提交 ──
+.env
+.env.*
+*.env
+!config.example.env
+config.json
+login_state.json
+
+# ── 运行产物 ──
+__pycache__/
+*.py[cod]
+tryon_out/
+tryon_test/
+backup/
+*.log
+
+# ── 系统与编辑器 ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

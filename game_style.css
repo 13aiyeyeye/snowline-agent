@@ -1,0 +1,70 @@
+/* ── 06 雪场试滑 / Slope Test ───────────────────────────── */
+#skiGame .sg-wrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:clamp(18px,2.4vw,30px);padding:24px 0 30px}
+#skiGame .sg-side{border-right:1px solid var(--line);padding-right:24px;min-width:0}
+#skiGame .sg-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--sig);text-transform:uppercase}
+#skiGame .sg-side h2{font-family:var(--disp);font-size:34px;line-height:1;margin:10px 0 12px;font-weight:700}
+#skiGame .sg-side>p{font-size:11.5px;line-height:1.85;color:var(--ink2);margin:0 0 16px}
+#skiGame .sg-label{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;color:var(--ink2);margin:14px 0 7px}
+#skiGame .sg-select{width:100%;border:1px solid var(--line2);background:var(--paper2);padding:7px 9px;font-size:11.5px;border-radius:0}
+#skiGame .sg-select:focus{outline:2px solid var(--sig);outline-offset:2px}
+#skiGame .sg-actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+#skiGame .sg-btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper2);padding:7px 11px;font-size:11px;letter-spacing:.04em;border-radius:0}
+#skiGame .sg-btn:hover{background:var(--sig);border-color:var(--sig)}
+#skiGame .sg-btn.ghost{background:transparent;color:var(--ink)}
+#skiGame .sg-btn.ghost:hover{background:var(--sig);color:#fff;border-color:var(--sig)}
+#skiGame .sg-tryon{border:1px solid var(--line);background:var(--paper2);padding:11px 12px;margin-top:14px}
+#skiGame .sg-tryon-top{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--ink3);text-transform:uppercase}
+#skiGame .sg-tryon-name{font-size:12px;font-weight:600;line-height:1.55;margin:7px 0 4px}
+#skiGame .sg-tryon-meta{font-family:var(--mono);font-size:10.5px;color:var(--sig)}
+#skiGame .sg-gear{margin-top:6px}
+#skiGame .sg-chips{display:flex;flex-wrap:wrap;gap:6px}
+#skiGame .sg-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:transparent;color:var(--ink2);padding:5px 9px;font-size:11px;border-radius:0}
+#skiGame .sg-chip:hover{border-color:var(--ink)}
+#skiGame .sg-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper2)}
+#skiGame .sg-dot{width:9px;height:9px;border:1px solid rgba(0,0,0,.18);display:inline-block}
+#skiGame .sg-chip[aria-pressed="true"] .sg-dot{border-color:rgba(255,255,255,.6)}
+#skiGame .sg-note{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:10.5px;line-height:1.85;color:var(--ink3)}
+#skiGame .sg-note b{color:var(--ink2);font-weight:600}
+#skiGame .sg-note code{font-family:var(--mono);font-size:10px;background:var(--sig-soft);color:var(--sig);padding:1px 4px}
+
+/* 游戏舞台 */
+#skiGame .sg-stage{position:relative;border:1px solid var(--ink);background:#e0f2fe;aspect-ratio:800/560;overflow:hidden;min-width:0}
+#skiGame .sg-stage:focus{outline:2px solid var(--sig);outline-offset:3px}
+#skiGame .sg-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#skiGame .sg-hidden{display:none!important}
+#skiGame .sg-hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:7px;padding:10px 11px;pointer-events:none;font-variant-numeric:tabular-nums}
+#skiGame .sg-pill{background:rgba(255,255,255,.93);border:1px solid var(--line2);padding:4px 9px;font-family:var(--mono);font-size:11px;color:var(--ink)}
+#skiGame .sg-pill small{font-family:var(--sans);font-size:9.5px;color:var(--ink3);margin-right:5px}
+#skiGame .sg-pill b{font-size:13px;font-weight:600}
+#skiGame .sg-hearts{margin-left:0;color:var(--sig);font-size:15px;letter-spacing:2px;text-shadow:0 1px 2px rgba(255,255,255,.9)}
+#skiGame .sg-sound-hud{margin-left:auto;pointer-events:auto;width:30px;height:30px;border:1px solid var(--line2);background:rgba(255,255,255,.93);color:var(--ink);font-size:15px;line-height:1;cursor:pointer}
+#skiGame .sg-sound-hud:hover{border-color:var(--sig);color:var(--sig)}
+#skiGame .sg-touch{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 13px;pointer-events:none}
+#skiGame .sg-ctrl-group{display:flex;gap:9px}
+#skiGame .sg-ctrl{pointer-events:auto;width:52px;height:52px;border:1px solid var(--line2);background:rgba(255,255,255,.9);color:var(--ink);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(15,42,51,.12)}
+#skiGame .sg-ctrl.jump{width:66px;height:52px;font-size:12px;background:var(--sig);border-color:var(--sig);color:#fff}
+#skiGame .sg-ctrl.pressed{background:var(--sky);border-color:var(--sky);color:#fff;transform:translateY(1px)}
+#skiGame .sg-overlay{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(234,243,249,.82);backdrop-filter:blur(6px)}
+#skiGame .sg-card{width:100%;max-width:520px;background:rgba(255,255,255,.97);border:1px solid var(--ink);padding:15px 18px;box-shadow:0 10px 26px rgba(27,42,51,.12)}
+#skiGame .sg-badge{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--sig);border:1px solid var(--sig);padding:3px 7px}
+#skiGame .sg-card h3{font-family:var(--disp);font-size:30px;line-height:1;margin:9px 0 5px;font-weight:700}
+#skiGame .sg-sub{font-size:11px;line-height:1.7;color:var(--ink2);margin:0 0 12px}
+#skiGame .sg-gear-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;margin-bottom:12px}
+#skiGame .sg-gear-row .sg-label{margin-top:0}
+#skiGame .sg-card .sg-btn{width:100%;margin-top:5px;padding:10px;font-size:12.5px;background:var(--ink);color:var(--paper2)}
+#skiGame .sg-card .sg-btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+#skiGame .sg-hint{font-size:10px;line-height:1.7;color:var(--ink3);margin-top:10px}
+#skiGame .sg-stats{display:flex;justify-content:center;gap:26px;margin:10px 0 6px}
+#skiGame .sg-stat b{display:block;font-family:var(--disp);font-size:26px;line-height:1;color:var(--ink)}
+#skiGame .sg-stat span{font-family:var(--mono);font-size:9px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:900px){
+  #skiGame .sg-wrap{grid-template-columns:1fr}
+  #skiGame .sg-side{border-right:0;border-bottom:1px solid var(--line);padding-right:0;padding-bottom:18px}
+}
+@media (max-width:520px){
+  #skiGame .sg-hud{gap:4px;padding:7px}
+  #skiGame .sg-pill{padding:3px 6px;font-size:10px}
+  #skiGame .sg-pill small{display:none}
+  #skiGame .sg-ctrl{width:44px;height:44px;font-size:17px}
+  #skiGame .sg-ctrl.jump{width:58px;height:44px;font-size:11px}
+}

@@ -1,0 +1,54 @@
+  <section class="panel" id="skiGame">
+    <div class="sh"><span class="sh-no">06</span><span class="sh-cn">雪场试滑</span>
+      <span class="sh-en">Slope Test</span><span class="sh-rule"></span>
+      <span class="sh-x">Playable · wardrobe ready</span></div>
+    <div class="sg-wrap">
+      <div class="sg-side">
+        <span class="sg-kicker">Field trial / 06</span>
+        <h2>把目录里的雪服穿上试滑</h2>
+        <p>厚描边卡通滑手，带起跳伸展、空中舒展、落地屈膝、翻滚摔倒和连击庆祝举手等动作；起跳 / 落地 / 空翻 / 撞击 / 雪崩有音效，还有滑行摩擦声和循环背景音乐，可一键静音。选择一款在册雪服会按品牌配色和「适配滑行类型」自动换装，也可手动切换；装备与声音设置保存在本机。</p>
+
+        <label class="sg-label" for="sg-tryon-select">从目录试穿 / Try on</label>
+        <select id="sg-tryon-select" class="sg-select" aria-label="选择要试穿的滑雪服"></select>
+        <div class="sg-actions">
+          <button type="button" class="sg-btn ghost" id="sg-try-filtered">试穿当前筛选第 1 款</button>
+          <button type="button" class="sg-btn ghost" id="sg-try-random">随机一款</button>
+        </div>
+
+        <div class="sg-tryon" id="sg-tryon-card">
+          <div class="sg-tryon-top"><span id="sg-tryon-brand">UNLISTED</span><span id="sg-tryon-price">—</span></div>
+          <div class="sg-tryon-name" id="sg-tryon-name">尚未选择装备 · 使用默认外观</div>
+          <div class="sg-tryon-meta" id="sg-tryon-meta">经典红 / 单板</div>
+        </div>
+
+        <div class="sg-gear">
+          <span class="sg-label">滑雪服 / Outfit</span><div class="sg-chips" id="sg-outfit-chips"></div>
+          <span class="sg-label">板型 / Board</span><div class="sg-chips" id="sg-board-chips"></div>
+        </div>
+
+        <div class="sg-note">
+          <b>操作</b>　← → 调整重心（右加速 / 左刹车），空格或 ↑ 起跳，空中 ← 后空翻 / → 前空翻（慢速）；手机可拖动屏幕转向、点按跳跃。<br>
+          <b>扩展</b>　人物 / 滑雪服 / 板型集中在脚本顶部的 <code>WARDROBE</code> 配置区，按同样格式追加即可；小游戏为自研 H5，不依赖 GPLv3 的 Lato 源码。
+        </div>
+      </div>
+
+      <div class="sg-stage" id="sg-stage" tabindex="0" aria-label="滑雪小游戏区域">
+        <canvas id="sg-canvas"></canvas>
+        <div class="sg-hud sg-hidden" id="sg-hud">
+          <span class="sg-pill"><small>得分</small><b id="sg-score">0</b></span>
+          <span class="sg-pill"><small>距离</small><b id="sg-dist">0m</b></span>
+          <span class="sg-pill"><small>空翻</small><b id="sg-flips">0</b></span>
+          <span class="sg-hearts" id="sg-hearts">♥♥♥</span>
+          <button type="button" class="sg-sound-hud" id="sg-sound-hud" aria-label="关闭声音" title="关闭声音">♪</button>
+        </div>
+        <div class="sg-touch sg-hidden" id="sg-touch">
+          <div class="sg-ctrl-group">
+            <button type="button" class="sg-ctrl" id="sg-left" aria-label="向左">◀</button>
+            <button type="button" class="sg-ctrl" id="sg-right" aria-label="向右">▶</button>
+          </div>
+          <button type="button" class="sg-ctrl jump" id="sg-jump" aria-label="跳跃">跳跃</button>
+        </div>
+        <div class="sg-overlay" id="sg-overlay"></div>
+      </div>
+    </div>
+  </section>

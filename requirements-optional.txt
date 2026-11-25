@@ -1,0 +1,5 @@
+# 可选：只有想跑 LangChain 版智能体（python agent.py）时才需要
+# 网页上的大模型问答走 serve.py 的原生实现，只依赖标准库，不需要这些包。
+langchain>=0.2,<0.4
+langchain-openai>=0.1
+langchain-core>=0.2
