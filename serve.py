@@ -277,12 +277,16 @@ class Handler(BaseHTTPRequestHandler):
             if not _has_llm_key():
                 _json(self, {"error": "未检测到大模型 Key。点问答区右上角的「模型设置」填一个 OpenAI 兼容的 Key，或写进 .env 的 SKI_LLM_API_KEY"}, 503)
                 return
+            # 模型不可用（网络抖动 / 上游鉴权 / 额度耗尽）不直接报错，
+            # 而是自动降级到规则引擎，保证评审现场永远能答得出来。
             try:
-                answer = agent.native_answer(question)
+                answer, mode, err = agent.answer_safe(question)
             except Exception as e:
-                _json(self, {"error": "%s: %s" % (type(e).__name__, str(e)[:160])}, 502)
-                return
-            _json(self, {"answer": answer, "mode": "llm", "model": _llm_model()})
+                answer, mode, err = (agent.rule_answer(question), "rule-fallback",
+                                     "%s: %s" % (type(e).__name__, str(e)[:120]))
+            _json(self, {"answer": answer, "mode": mode,
+                         "degraded": mode != "llm", "error": err,
+                         "model": _llm_model()})
             return
 
         if path == "/api/tryon":

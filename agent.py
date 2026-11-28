@@ -261,6 +261,27 @@ def rule_answer(text: str) -> str:
                            budget_max=budget, keyword=kw)
 
 
+FAIL_MARK = "[API 调用失败]"
+
+
+def answer_safe(text: str):
+    """统一入口：优先大模型，失败自动降级规则引擎。
+
+    返回 (answer, mode, err)：
+      mode = "llm"          正常走通模型
+      mode = "rule-fallback" 模型不可用（网络/上游/鉴权/额度），已用规则回答
+    err 仅在降级时给出简短原因，供前端提示。
+    """
+    try:
+        out = native_answer(text)
+    except Exception as e:                       # 网络、超时、解析等
+        return rule_answer(text), "rule-fallback", "%s: %s" % (type(e).__name__, str(e)[:120])
+    if not out or out.startswith(FAIL_MARK):      # native_answer 内部已兜住异常
+        reason = (out or "").replace(FAIL_MARK, "").strip() or "未知错误"
+        return rule_answer(text), "rule-fallback", reason[:120]
+    return out, "llm", ""
+
+
 def run_rule_mode():
     print("—— 规则版导购（离线，无需 API Key）。输入 q 退出。——")
     while True:

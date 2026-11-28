@@ -1195,8 +1195,17 @@ function renderAsk(q){
     const c = parseAsk(q);
     lastAsk = c;
     const tags = condTags(c);
+    const deg = d.degraded === true;
     askFrame(q, '<div class="aa-md">' + mdToHtml(d.answer) + '</div>', tags,
-             'llm', 'LOCAL LLM · ' + esc(d.model || 'model'), tags.length > 0);
+             deg ? 'rule' : 'llm',
+             deg ? 'LOCAL RULE ENGINE · 模型暂不可用' : ('LOCAL LLM · ' + esc(d.model || 'model')),
+             tags.length > 0);
+    if (deg) {
+      const hint = document.createElement('div');
+      hint.className = 'aa-fallback';
+      hint.textContent = '大模型接口本次调用失败（' + (d.error || '上游不可用') + '），已自动改用本地规则引擎，数据与筛选逻辑完全一致。';
+      $('askAnswer').querySelector('.aa-foot').before(hint);
+    }
   })
   .catch(() => {
     if (seq !== askSeq) return;
@@ -1577,7 +1586,9 @@ function mkRefresh() {
       st.className = 'mk-st' + (d.has_llm_key ? ' ok' : '');
       if (d.base_url) $('mkBase').placeholder = d.base_url;
       if (d.model) $('mkModel').placeholder = d.model;
-      mkMsg('本地服务在线 · ' + (d.from_config ? 'Key 来自本机设置' : 'Key 来自 .env') + ' · 模型 ' + (d.model || '—'));
+      mkMsg(d.has_llm_key
+        ? '本地服务在线 · ' + (d.from_config ? 'Key 来自本机设置' : 'Key 来自 .env') + ' · 模型 ' + (d.model || '—')
+        : '本地服务在线，但还没配大模型 Key。填在下面保存，立即生效。');
     })
     .catch(() => {
       const st = $('mkLLMSt');
