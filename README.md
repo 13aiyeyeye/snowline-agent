@@ -172,13 +172,17 @@ python agent.py --rule     # 规则版交互对话
 
 | 要求 | 仓库位置 |
 |---|---|
-| 项目研究报告 | `docs/项目研究报告-第X组.docx` |
-| 项目汇报幻灯片（PDF） | `docs/项目汇报-第X组.pdf` |
+| 项目研究报告（第七组） | `docs/项目研究报告-第七组.docx` |
+| 项目汇报幻灯片（PDF，第七组） | `docs/项目汇报-第七组.pdf` |
+| 在线演示（免安装，点开即看） | <https://13aiyeyeye.github.io/snowline-agent/> |
 | 知识库材料（结构化数据） | `ski_suits.csv`、`price_compare.csv` |
 | 调研与过程文件 | `collect_mmb.py`、`build_web.py`、`serve.py`、`agent.py`、`tryon.py` |
 | 界面与结果截图 | `docs/screenshots/`（8 张） |
 | 图表与款式图 | `docs/figures/`（架构图、两套设计方案平面图） |
-| 演示录屏 | 见课程平台附件（仓库不放视频，避免体积过大） |
+
+> 个人提交版按「学号+姓名+第X组+项目名称+材料名称」命名，例如
+> `25061332229+覃文林+第七组+滑雪服智能导购智能体+项目研究报告.docx`；
+> 仓库内为便于多人共用，统一使用不带个人信息的 `项目研究报告-第七组.docx`。
 
 > 建议在 Git 平台将本仓库设为 **Private** 并邀请任课教师，避免数据与截图被公开索引。
 
