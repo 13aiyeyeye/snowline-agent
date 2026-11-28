@@ -9,11 +9,12 @@
 
 ## 一、怎么看这个项目（两种方式，任选）
 
-> ⚠️ **在 GitHub / Gitee 网页上直接点 `ski_web.html`，只会显示源代码，不会渲染页面。**
-> 想看页面，二选一：
-> 1. **开启 Pages**：仓库 Settings → Pages → Source 选 `main` 分支 + `/ (root)`，
->    保存后访问 `https://<用户名>.github.io/<仓库名>/ski_web.html`
-> 2. **clone 到本地**，双击 `ski_web.html`
+> ✅ **在线演示（推荐，点开即看）**：<https://13aiyeyeye.github.io/snowline-agent/>
+> 无需安装 Python、无需联网下载依赖，浏览器直接打开就是完整的导购网页。
+> 想体验智能问答与虚拟试衣，在页面右上角「模型设置」里填入密钥即可（说明见下文「三种配 Key 方式」）。
+>
+> ℹ️ 为什么不能在 GitHub 文件页直接点开 `ski_web.html`？因为 GitHub 对 `.html` 文件只提供源码查看，
+> 这是平台限制，不是文件本身的问题。上面的 Pages 地址已经解决了这一点。
 
 ### 方式 A · 零安装，双击就能看
 
