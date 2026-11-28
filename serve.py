@@ -32,12 +32,36 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+# pythonw 无控制台时 sys.stdout / sys.stderr 是 None，任何 print 都会抛异常。
+# 开机自启走 pythonw，所以这里把它们重定向到临时日志，保证静默运行也不崩。
+if sys.stdout is None or sys.stderr is None:
+    _log_file = None
+    try:
+        _log_file = open(Path(tempfile.gettempdir()) / "snowline-serve.log", "a",
+                         encoding="utf-8", buffering=1)
+    except OSError:
+        try:
+            _log_file = open(os.devnull, "w", encoding="utf-8")
+        except OSError:
+            _log_file = None
+    if _log_file is not None:
+        if sys.stdout is None:
+            sys.stdout = _log_file
+        if sys.stderr is None:
+            sys.stderr = _log_file
 
-# agent.py / ski_tools.py / tryon.py 在本目录；桌面副本可能放在「源码」子目录
+SILENT = "--silent" in sys.argv
+
+HERE = Path(__file__).resolve().parent
+# 本机开发时的源项目目录（可选回退）。换电脑 / 换目录时这里不存在，就只认当前目录，
+# 保证 Git 上 clone 下来的人直接能跑，不会因为写死的绝对路径报错。
+_SOURCE_GUESS = Path(r"C:\Users\Administrator\WorkBuddy\2026-10-28-19-38-00\ski_agent_project")
+SOURCE_PROJECT = _SOURCE_GUESS if _SOURCE_GUESS.is_dir() else HERE
+
+# agent.py / ski_tools.py / tryon.py 可能在本目录，也可能在桌面副本的「源码」子目录
 SOURCE_DIR = HERE if (HERE / "agent.py").exists() else (HERE / "源码")
 if not SOURCE_DIR.is_dir():
-    SOURCE_DIR = HERE
+    SOURCE_DIR = SOURCE_PROJECT
 sys.path.insert(0, str(SOURCE_DIR))
 
 CONFIG_PATH = HERE / "config.json"          # 网页设置的图像 Key 存这里，不进网页、不外传
@@ -56,8 +80,8 @@ def _load_env_from(path: Path):
     return True
 
 
-# 只读当前目录的 .env（网页填的 config.json 优先级更高）
-ENV_CANDIDATES = [HERE / ".env"]
+# 桌面副本没有 .env 时，回退读源项目，避免把密钥复制散落到桌面
+ENV_CANDIDATES = [SOURCE_DIR / ".env", HERE / ".env", SOURCE_PROJECT / ".env"]
 ENV_PATH = next((p for p in ENV_CANDIDATES if p.is_file()), None)
 if ENV_PATH:
     _load_env_from(ENV_PATH)
@@ -102,6 +126,8 @@ def _has_llm_key():
     return bool(os.getenv("SKI_LLM_API_KEY", "").strip())
 PORT = 8787
 HTML_PATH = HERE / "ski_web.html"
+if not HTML_PATH.exists():
+    HTML_PATH = SOURCE_PROJECT / "ski_web.html"
 
 
 def _apply_image_config():
@@ -305,19 +331,48 @@ class Handler(BaseHTTPRequestHandler):
         _json(self, {"error": "not found"}, 404)
 
 
+def _port_busy():
+    """端口已被占用 = 服务已经在跑（开机自启 / 上一次没关）。"""
+    import socket
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.settimeout(0.6)
+    try:
+        return s.connect_ex(("127.0.0.1", PORT)) == 0
+    finally:
+        s.close()
+
+
+# Windows 下 SO_REUSEADDR 允许两个进程绑同一端口（请求会随机分发），
+# 必须关掉，保证「第二个实例必定失败」而不是悄悄抢走一半请求。
+ThreadingHTTPServer.allow_reuse_address = False
+
+
 def main():
+    url = "http://127.0.0.1:%d/" % PORT
+    if _port_busy() and "--force" not in sys.argv:
+        if not SILENT:      # 开机自启时不弹浏览器、不打印
+            print("服务已在运行：%s" % url)
+            print("（如需重启：python serve.py --force，或先运行 停止服务.bat）")
+            try:
+                import webbrowser
+                webbrowser.open(url)
+            except Exception:
+                pass
+        return
+
     has_img = bool(os.getenv("SKI_IMAGE_API_KEY", ""))
-    print("=" * 58)
-    print(" SNOWLINE 本地导购服务 v2")
-    print(" 网页   http://127.0.0.1:%d/" % PORT)
-    print(" 问答   /api/ask     模型 %s" % MODEL)
-    print(" 试穿   /api/tryon   %s" % ("可用" if (has_img and tryon) else "待配置 Key"))
-    print(" 图像   %s" % (os.getenv("SKI_IMAGE_MODEL", "") or "gpt-image-2.5-flare"))
-    print(" 配置   %s" % (ENV_PATH if ENV_PATH else "未找到 .env"))
-    print(" 本机Key %s" % (CONFIG_PATH if LOCAL_CONFIG.get("image_api_key") else "未设置（网页可填）"))
-    print(" 密钥   仅本机进程读取，不返回给网页；人像用完即删")
-    print(" 停止   Ctrl+C")
-    print("=" * 58)
+    if not SILENT:
+        print("=" * 58)
+        print(" SNOWLINE 本地导购服务 v2")
+        print(" 网页   %s" % url)
+        print(" 问答   /api/ask     模型 %s" % MODEL)
+        print(" 试穿   /api/tryon   %s" % ("可用" if (has_img and tryon) else "待配置 Key"))
+        print(" 图像   %s" % (os.getenv("SKI_IMAGE_MODEL", "") or "gpt-image-2.5-flare"))
+        print(" 配置   %s" % (ENV_PATH if ENV_PATH else "未找到 .env"))
+        print(" 本机Key %s" % (CONFIG_PATH if LOCAL_CONFIG.get("image_api_key") else "未设置（网页可填）"))
+        print(" 密钥   仅本机进程读取，不返回给网页；人像用完即删")
+        print(" 停止   Ctrl+C")
+        print("=" * 58)
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
 
 
