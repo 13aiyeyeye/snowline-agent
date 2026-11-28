@@ -199,6 +199,12 @@ a{color:inherit}
 .aa-md h3{font-size:12.5px;margin:12px 0 5px;font-weight:600}
 .aa-md strong{font-weight:600;color:var(--sig)}
 .aa-md code{font-family:var(--mono);font-size:11px;background:var(--line);padding:1px 4px}
+.aa-tbl{margin:8px 0 12px;overflow-x:auto;border:1px solid var(--line)}
+.aa-tbl table{border-collapse:collapse;width:100%;font-size:11.5px;line-height:1.6}
+.aa-tbl th,.aa-tbl td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.aa-tbl th{background:var(--line);font-weight:600;color:var(--ink);white-space:nowrap}
+.aa-tbl tr:last-child td{border-bottom:0}
+.aa-tbl td:first-child{color:var(--ink3);white-space:nowrap}
 .aa-fallback{font-size:11px;color:var(--sig);line-height:1.7;margin-top:12px;border-left:2px solid var(--sig);padding-left:9px}
 
 /* ── 真人试穿板块 ── */
@@ -1146,14 +1152,35 @@ const API_BASE = 'http://127.0.0.1:8787';
 let askSeq = 0;   // 连续提问时，旧请求回来不许覆盖新回答
 
 /* 极简 Markdown 渲染：先转义，再套用有限语法，防 XSS */
+function mdInline(s){
+  return s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+}
 function mdToHtml(raw){
   const h = esc(raw == null ? '' : String(raw));
   let out = [], inUl = false;
   const closeUl = () => { if (inUl) { out.push('</ul>'); inUl = false; } };
-  for (let ln of h.split(/\r?\n/)) {
-    let t = ln.trim();
+  const lines = h.split(/\r?\n/);
+  const isSep = s => /^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?$/.test(s);
+  const cells = s => s.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map(x => x.trim());
+  for (let i = 0; i < lines.length; i++) {
+    let t = lines[i].trim();
     if (!t) { closeUl(); continue; }
-    t = t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    // Markdown 管道表格：本行以 | 开头，且下一行是 |---|---| 分隔行
+    if (t.indexOf('|') === 0 && i + 1 < lines.length && isSep(lines[i + 1].trim())) {
+      closeUl();
+      const head = cells(t);
+      let tbl = '<div class="aa-tbl"><table><thead><tr>' +
+        head.map(c => '<th>' + mdInline(c) + '</th>').join('') + '</tr></thead><tbody>';
+      i += 2;
+      while (i < lines.length && lines[i].trim().indexOf('|') === 0) {
+        tbl += '<tr>' + cells(lines[i].trim()).map(c => '<td>' + mdInline(c) + '</td>').join('') + '</tr>';
+        i++;
+      }
+      i--;
+      out.push(tbl + '</tbody></table></div>');
+      continue;
+    }
+    t = mdInline(t);
     if (/^#{1,4}\s+/.test(t)) { closeUl(); out.push('<h3>' + t.replace(/^#{1,4}\s+/, '') + '</h3>'); continue; }
     if (/^[-*·]\s+/.test(t)) {
       if (!inUl) { out.push('<ul>'); inUl = true; }
